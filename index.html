@@ -81,9 +81,6 @@
     }
     .field:focus { outline: none; border-color: #ff8a3d; }
     .field::placeholder { color: #6b6b74; }
-    /* Tab pill */
-    .tab-active { background: linear-gradient(135deg, #ffb833 0%, #ff8a3d 100%); color: #000; font-weight: 700; }
-    .tab-inactive { background: transparent; color: #8a8579; }
     /* Cookie banner slide */
     @keyframes slideUp {
       from { transform: translateY(100%); opacity: 0; }
@@ -204,25 +201,13 @@
           <div id="registerCard" class="register-card mt-6 sm:mt-8 bg-mg-panel-2 rounded-2xl p-5 sm:p-7">
             <h2 class="text-xl font-black text-mg-cream text-center tracking-wide mb-5">REGISTER</h2>
 
-            <!-- Tabs -->
-            <div class="grid grid-cols-2 gap-2 mb-5 p-1 bg-mg-panel rounded-xl">
-              <button onclick="switchTab('email')" id="tabEmail" class="tab-active py-2.5 rounded-lg text-sm transition">Email</button>
-              <button onclick="switchTab('phone')" id="tabPhone" class="tab-inactive py-2.5 rounded-lg text-sm transition">Phone number</button>
-            </div>
-
             <!-- Form -->
             <form id="signupForm" onsubmit="submitSignup(event)" class="space-y-3">
               <input type="text" required name="username" placeholder="Username" class="field" autocomplete="username">
 
-              <!-- Email (email tab) -->
-              <div id="emailFieldWrap">
-                <input type="email" required name="email" placeholder="Email" class="field" autocomplete="email">
-              </div>
+              <input type="email" required name="email" placeholder="Email" class="field" autocomplete="email">
 
-              <!-- Phone (phone tab, hidden by default) -->
-              <div id="phoneFieldWrap" style="display: none;">
-                <input type="tel" name="phone" placeholder="Phone number" class="field" autocomplete="tel">
-              </div>
+              <input type="tel" name="phone" placeholder="Phone number (optional)" class="field" autocomplete="tel">
 
               <!-- Password -->
               <div class="pw-field">
@@ -502,27 +487,6 @@
     }
 
     // ------------------------------------------------------------------
-    // Tabs (email / phone)
-    // ------------------------------------------------------------------
-    function switchTab(mode) {
-      const emailTab = document.getElementById('tabEmail');
-      const phoneTab = document.getElementById('tabPhone');
-      const emailWrap = document.getElementById('emailFieldWrap');
-      const phoneWrap = document.getElementById('phoneFieldWrap');
-      if (mode === 'email') {
-        emailTab.className = 'tab-active py-2.5 rounded-lg text-sm transition';
-        phoneTab.className = 'tab-inactive py-2.5 rounded-lg text-sm transition';
-        emailWrap.style.display = 'block';
-        phoneWrap.style.display = 'none';
-      } else {
-        emailTab.className = 'tab-inactive py-2.5 rounded-lg text-sm transition';
-        phoneTab.className = 'tab-active py-2.5 rounded-lg text-sm transition';
-        emailWrap.style.display = 'none';
-        phoneWrap.style.display = 'block';
-      }
-    }
-
-    // ------------------------------------------------------------------
     // Password toggle
     // ------------------------------------------------------------------
     function togglePw(id, btn) {
@@ -556,11 +520,11 @@
       e.preventDefault();
       const form = e.target;
       const attr = getStoredAttribution() || {};
-      const isEmailMode = document.getElementById('emailFieldWrap').style.display !== 'none';
 
       const payload = {
         username: form.username.value,
-        contact: isEmailMode ? { type: 'email', value: form.email.value } : { type: 'phone', value: form.phone.value },
+        email: form.email.value,
+        phone: form.phone.value || null,
         referrerCode: form.referrerCode.value || null,
         attribution: attr,
         client_timestamp: new Date().toISOString(),
@@ -607,7 +571,8 @@
         const existing = getStoredSignups();
         const record = {
           username: payload.username,
-          contact: payload.contact,
+          email: payload.email,
+          phone: payload.phone,
           referrerCode: payload.referrerCode,
           attribution: payload.attribution,
           created_at: payload.client_timestamp,
