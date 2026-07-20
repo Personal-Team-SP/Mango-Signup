@@ -93,29 +93,18 @@
     .hero-art img { object-fit: contain; }
 
     /* ---- Game tiles ----
-       PLACEHOLDER ART: these are CSS gradients standing in for real game
-       thumbnails. Drop images into assets/games/ and swap the <div> for an
-       <img> when the art lands. */
+       The artwork already carries each game's name, so there is no caption —
+       and no scrim, which only existed to make that caption readable. The
+       .g1-.g6 gradients stay as a fallback behind the image. */
     .game-tile {
       /* 4:3 to match the supplied game art — a portrait tile would crop the logos */
       aspect-ratio: 4 / 3;
       border-radius: 12px;
       overflow: hidden;
       position: relative;
-      display: flex;
-      align-items: flex-end;
-      padding: 10px;
     }
-    .game-tile::after {
-      content: "";
-      position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.15) 55%, transparent 100%);
-    }
-    .game-tile > * { position: relative; z-index: 1; }
-    /* Cover art sits below the ::after scrim; the gradient behind it shows if
-       the image is missing or still loading. */
     .game-tile img {
-      position: absolute; inset: 0; z-index: 0;
+      position: absolute; inset: 0;
       width: 100%; height: 100%; object-fit: cover;
     }
     .g1 { background: linear-gradient(160deg, #ff6ec7 0%, #7b2ff7 55%, #2b0b4a 100%); }
@@ -303,28 +292,22 @@
 
       <div class="games-scroll">
         <div class="game-tile g1">
-          <img src="assets/games/sweet-bonanza.jpg" alt="" loading="lazy" decoding="async">
-          <div class="text-white font-black text-[11px] sm:text-xs leading-tight">Sweet Bonanza</div>
+          <img src="assets/games/sweet-bonanza.jpg" alt="Sweet Bonanza" loading="lazy" decoding="async">
         </div>
         <div class="game-tile g2">
-          <img src="assets/games/big-bass-bonanza.jpg" alt="" loading="lazy" decoding="async">
-          <div class="text-white font-black text-[11px] sm:text-xs leading-tight">Big Bass Bonanza</div>
+          <img src="assets/games/big-bass-bonanza.jpg" alt="Big Bass Bonanza" loading="lazy" decoding="async">
         </div>
         <div class="game-tile g3">
-          <img src="assets/games/wild-west-gold.jpg" alt="" loading="lazy" decoding="async">
-          <div class="text-white font-black text-[11px] sm:text-xs leading-tight">Wild West Gold</div>
+          <img src="assets/games/wild-west-gold.jpg" alt="Wild West Gold" loading="lazy" decoding="async">
         </div>
         <div class="game-tile g4">
-          <img src="assets/games/hot-fiesta.jpg" alt="" loading="lazy" decoding="async">
-          <div class="text-white font-black text-[11px] sm:text-xs leading-tight">Hot Fiesta</div>
+          <img src="assets/games/hot-fiesta.jpg" alt="Hot Fiesta" loading="lazy" decoding="async">
         </div>
         <div class="game-tile g5">
-          <img src="assets/games/mustang-gold.jpg" alt="" loading="lazy" decoding="async">
-          <div class="text-white font-black text-[11px] sm:text-xs leading-tight">Mustang Gold</div>
+          <img src="assets/games/mustang-gold.jpg" alt="Mustang Gold" loading="lazy" decoding="async">
         </div>
         <div class="game-tile g6">
-          <img src="assets/games/gates-of-olympus.jpg" alt="" loading="lazy" decoding="async">
-          <div class="text-white font-black text-[11px] sm:text-xs leading-tight">Gates of Olympus</div>
+          <img src="assets/games/gates-of-olympus.jpg" alt="Gates of Olympus" loading="lazy" decoding="async">
         </div>
       </div>
     </section>
