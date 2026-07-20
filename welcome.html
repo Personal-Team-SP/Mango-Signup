@@ -40,7 +40,10 @@
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
     }
-    html, body { overflow-x: hidden; }
+    /* `clip` rather than `hidden`: hidden makes html/body a scroll container,
+       which stops position:sticky working on the stay-tuned bar. Older
+       browsers fall back to hidden and simply lose the stickiness. */
+    html, body { overflow-x: hidden; overflow-x: clip; }
     * { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
     .bg-mg-grad { background: linear-gradient(135deg, #ffb833 0%, #ff8a3d 30%, #ff5f6d 60%, #ff2d92 100%); }
@@ -48,8 +51,14 @@
 
     /* ---- Stay tuned bar ---- */
     .stay-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
       background: linear-gradient(135deg, #ffb833 0%, #ff8a3d 50%, #ff2d92 100%);
       color: #000;
+      /* Sits under the notch on iOS when pinned */
+      padding-top: env(safe-area-inset-top);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
     }
     .stay-dot {
       width: 8px; height: 8px; border-radius: 999px; background: #000;
