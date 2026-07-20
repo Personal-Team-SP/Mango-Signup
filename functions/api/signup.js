@@ -8,7 +8,7 @@
 //   CRM_API_KEY = <key generated in the CRM webhook dialog>
 
 const CRM_ENDPOINT =
-  'https://crm.shitelogic.com/api/tables/694373fa-c6d0-4a93-a1b8-d8a61b1507ad/rows';
+  'https://crm.shitelogic.com/api/tables/694373fa-c6d0-4a93-a1b8-d8a61b1507ad/rows/webhook';
 
 const json = (body, status) =>
   new Response(JSON.stringify(body), {
@@ -67,7 +67,10 @@ export async function onRequestPost({ request, env }) {
     // Pages function logs without leaking detail to the page.
     const detail = await res.text().catch(() => '');
     console.log('signup: CRM rejected row', res.status, detail.slice(0, 500));
-    return json({ ok: false, error: 'Signup service rejected the request.' }, 502);
+    return json(
+      { ok: false, error: 'Signup service rejected the request.', crmStatus: res.status },
+      502
+    );
   }
 
   return json({ ok: true }, 200);
