@@ -29,7 +29,9 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: 'Malformed request.' }, 400);
   }
 
-  const required = ['firstName', 'lastName', 'username', 'email', 'password'];
+  // Password is not collected during the pre-signup campaign; add it back to
+  // this list when the password fields are restored in index.html.
+  const required = ['firstName', 'lastName', 'username', 'email'];
   const missing = required.filter((k) => !String(form[k] || '').trim());
   if (missing.length) {
     return json({ ok: false, error: `Missing required field: ${missing.join(', ')}` }, 400);
@@ -45,7 +47,7 @@ export async function onRequestPost({ request, env }) {
       'Username': form.username,
       'Email': form.email,
       'Phone No': phoneDigits,
-      'Password': form.password,
+      'Password': form.password || '',
       'Referral Code': form.referrerCode || '',
     },
   };

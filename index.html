@@ -214,17 +214,21 @@
 
               <input type="tel" name="phone" placeholder="Phone number (optional)" class="field" autocomplete="tel">
 
-              <!-- Password -->
+              <!-- PRE-SIGNUP CAMPAIGN: password fields hidden while collecting
+                   interest only. To restore, uncomment this block and re-add the
+                   password match check + payload field in submitSignup(), and
+                   put 'password' back in the required list in functions/api/signup.js.
+
               <div class="pw-field">
                 <input type="password" required name="password" id="passwordField" minlength="8" placeholder="Password (min 8 chars)" class="field pr-12" autocomplete="new-password">
                 <button type="button" class="pw-toggle" onclick="togglePw('passwordField', this)">👁</button>
               </div>
 
-              <!-- Confirm Password -->
               <div class="pw-field">
                 <input type="password" required name="confirmPassword" id="confirmPasswordField" placeholder="Confirm Password" class="field pr-12" autocomplete="new-password">
                 <button type="button" class="pw-toggle" onclick="togglePw('confirmPasswordField', this)">👁</button>
               </div>
+              -->
 
               <!-- Referrer's code (auto-fills from URL) -->
               <input type="text" name="referrerCode" id="referrerCodeField" placeholder="Referrer's Code (Optional)" class="field">
@@ -524,12 +528,7 @@
       const btn = document.getElementById('submitBtn');
       document.getElementById('formError').style.display = 'none';
 
-      // Nothing downstream compares these, so it has to happen here.
-      if (form.password.value !== form.confirmPassword.value) {
-        showFormError('Passwords do not match.');
-        form.confirmPassword.focus();
-        return;
-      }
+      // Password match check lives here — restore it alongside the fields.
 
       const attr = getStoredAttribution() || {};
       const payload = {
@@ -538,7 +537,6 @@
         username: form.username.value,
         email: form.email.value,
         phone: form.phone.value || null,
-        password: form.password.value,
         referrerCode: form.referrerCode.value || null,
         attribution: attr,
         client_timestamp: new Date().toISOString(),
