@@ -90,13 +90,6 @@
       to { transform: translateY(0); opacity: 1; }
     }
     .slide-up { animation: slideUp 0.3s ease-out; }
-    /* Field with inline button */
-    .field-with-action { display: flex; align-items: stretch; background: #0a0a10; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; overflow: hidden; min-height: 48px; }
-    .field-with-action:focus-within { border-color: #ff8a3d; }
-    .field-with-action input { border: none; background: transparent; flex: 1; padding: 14px 16px; color: #f5f0e8; min-width: 0; }
-    .field-with-action input:focus { outline: none; }
-    .field-with-action button { padding: 0 16px; font-size: 13px !important; font-weight: 700; color: #ff8a3d; background: transparent; border: none; cursor: pointer; white-space: nowrap; transition: color 0.2s; }
-    .field-with-action button:hover { color: #ffb833; }
     /* Password toggle */
     .pw-field { position: relative; }
     .pw-toggle {
@@ -221,20 +214,15 @@
             <form id="signupForm" onsubmit="submitSignup(event)" class="space-y-3">
               <input type="text" required name="username" placeholder="Username" class="field" autocomplete="username">
 
-              <!-- Email + Get Code (email tab) -->
-              <div id="emailFieldWrap" class="field-with-action">
-                <input type="email" required name="email" placeholder="Email" autocomplete="email">
-                <button type="button" onclick="sendCode()">Get Code</button>
+              <!-- Email (email tab) -->
+              <div id="emailFieldWrap">
+                <input type="email" required name="email" placeholder="Email" class="field" autocomplete="email">
               </div>
 
               <!-- Phone (phone tab, hidden by default) -->
-              <div id="phoneFieldWrap" class="field-with-action" style="display: none;">
-                <input type="tel" name="phone" placeholder="Phone number" autocomplete="tel">
-                <button type="button" onclick="sendCode()">Get Code</button>
+              <div id="phoneFieldWrap" style="display: none;">
+                <input type="tel" name="phone" placeholder="Phone number" class="field" autocomplete="tel">
               </div>
-
-              <!-- Verification code -->
-              <input type="text" required name="verificationCode" id="verificationCode" placeholder="Verification Code" class="field" autocomplete="one-time-code">
 
               <!-- Password -->
               <div class="pw-field">
@@ -524,23 +512,14 @@
       if (mode === 'email') {
         emailTab.className = 'tab-active py-2.5 rounded-lg text-sm transition';
         phoneTab.className = 'tab-inactive py-2.5 rounded-lg text-sm transition';
-        emailWrap.style.display = 'flex';
+        emailWrap.style.display = 'block';
         phoneWrap.style.display = 'none';
       } else {
         emailTab.className = 'tab-inactive py-2.5 rounded-lg text-sm transition';
         phoneTab.className = 'tab-active py-2.5 rounded-lg text-sm transition';
         emailWrap.style.display = 'none';
-        phoneWrap.style.display = 'flex';
+        phoneWrap.style.display = 'block';
       }
-    }
-
-    // ------------------------------------------------------------------
-    // Send verification code (fake)
-    // ------------------------------------------------------------------
-    function sendCode() {
-      const fake = String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById('verificationCode').value = fake;
-      console.log('[MOCK] Verification code sent:', fake);
     }
 
     // ------------------------------------------------------------------
@@ -582,7 +561,6 @@
       const payload = {
         username: form.username.value,
         contact: isEmailMode ? { type: 'email', value: form.email.value } : { type: 'phone', value: form.phone.value },
-        verificationCode: form.verificationCode.value,
         referrerCode: form.referrerCode.value || null,
         attribution: attr,
         client_timestamp: new Date().toISOString(),
