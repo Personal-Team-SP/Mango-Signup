@@ -215,20 +215,8 @@
         Coming Soon
       </div>
       <p class="mt-1.5 text-mg-cream-3 text-xs sm:text-sm font-semibold">
-        We'll message you the moment Mango opens.
+        We'll email you the moment doors open — nothing else to do for now.
       </p>
-
-      <!-- Auto-forward notice. Visible so the redirect isn't a surprise, and
-           cancellable so a reader isn't yanked off the page mid-sentence. -->
-      <div id="redirectNotice" class="mt-3 pt-3 border-t border-mg-panel-3 text-xs sm:text-sm" style="display: none;">
-        <span class="text-mg-cream-2 font-semibold">
-          Taking you to Games in <span id="redirectCount" class="text-mg-orange font-black mono">15</span>s
-        </span>
-        <button type="button" id="redirectCancel"
-                class="ml-2 text-mg-cream-3 underline hover:text-mg-cream font-semibold">
-          Stay on this page
-        </button>
-      </div>
     </section>
 
     <!-- HERO -->
@@ -434,35 +422,12 @@
       if (h1) h1.textContent = `You're on the list, ${name}`;
     })();
 
-    // Auto-forward to the affiliate tracking link after a short read window.
-    (function () {
-      const TARGET = 'https://record.96.partners/_5V7jr6o7P13tDQIHKy9i5mNd7ZgqdRLk/58/?payload=mangowelcomepage';
-      const SECONDS = 15;
-
-      const notice = document.getElementById('redirectNotice');
-      const countEl = document.getElementById('redirectCount');
-      const cancelBtn = document.getElementById('redirectCancel');
-      if (!notice || !countEl || !cancelBtn) return;
-
-      let remaining = SECONDS;
-      notice.style.display = 'block';
-      countEl.textContent = String(remaining);
-
-      const tick = setInterval(function () {
-        remaining -= 1;
-        if (remaining <= 0) {
-          clearInterval(tick);
-          window.location.href = TARGET;
-          return;
-        }
-        countEl.textContent = String(remaining);
-      }, 1000);
-
-      cancelBtn.addEventListener('click', function () {
-        clearInterval(tick);
-        notice.style.display = 'none';
-      });
-    })();
+    // AUTO-FORWARD TO 96.com — DISABLED.
+    // This page is now a pure "stay tuned" confirmation: it promises the lead
+    // that nothing else is required of them, so it must not move them anywhere.
+    // To re-enable, restore the countdown markup in the STAY TUNED banner and
+    // forward to:
+    //   https://record.96.partners/_5V7jr6o7P13tDQIHKy9i5mNd7ZgqdRLk/58/?payload=mangowelcomepage
   </script>
 </body>
 </html>
