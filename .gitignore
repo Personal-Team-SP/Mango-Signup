@@ -36,3 +36,4 @@ build/
 # Internal planning docs — must never be deployed (Pages serves the repo root)
 campaign-plan.md
 *-plan.md
+email-campaign-copy.md
