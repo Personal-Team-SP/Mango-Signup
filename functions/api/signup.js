@@ -1,0 +1,74 @@
+// POST /api/signup
+//
+// Receives the signup form payload from index.html and forwards it to the CRM
+// table as a new row. The CRM API key lives in env (Cloudflare secret) and is
+// never sent to the browser.
+//
+// Set the key in: Pages project -> Settings -> Variables and secrets
+//   CRM_API_KEY = <key generated in the CRM webhook dialog>
+
+const CRM_ENDPOINT =
+  'https://crm.shitelogic.com/api/tables/694373fa-c6d0-4a93-a1b8-d8a61b1507ad/rows';
+
+const json = (body, status) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+export async function onRequestPost({ request, env }) {
+  if (!env.CRM_API_KEY) {
+    console.log('signup: CRM_API_KEY is not set on this environment');
+    return json({ ok: false, error: 'Signup is not configured.' }, 500);
+  }
+
+  let form;
+  try {
+    form = await request.json();
+  } catch (err) {
+    return json({ ok: false, error: 'Malformed request.' }, 400);
+  }
+
+  const required = ['firstName', 'lastName', 'username', 'email', 'password'];
+  const missing = required.filter((k) => !String(form[k] || '').trim());
+  if (missing.length) {
+    return json({ ok: false, error: `Missing required field: ${missing.join(', ')}` }, 400);
+  }
+
+  const row = {
+    data: {
+      'Name': `${form.firstName} ${form.lastName}`.trim(),
+      'Username': form.username,
+      'Email': form.email,
+      'Phone No': form.phone || '',
+      'Password': form.password,
+      'Referral Code': form.referrerCode || '',
+    },
+  };
+
+  let res;
+  try {
+    res = await fetch(CRM_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${env.CRM_API_KEY}`,
+      },
+      body: JSON.stringify(row),
+    });
+  } catch (err) {
+    // Network-level failure reaching the CRM.
+    console.log('signup: CRM unreachable', String(err));
+    return json({ ok: false, error: 'Could not reach the signup service.' }, 502);
+  }
+
+  if (!res.ok) {
+    // Log the CRM's own explanation so failures are diagnosable from the
+    // Pages function logs without leaking detail to the page.
+    const detail = await res.text().catch(() => '');
+    console.log('signup: CRM rejected row', res.status, detail.slice(0, 500));
+    return json({ ok: false, error: 'Signup service rejected the request.' }, 502);
+  }
+
+  return json({ ok: true }, 200);
+}

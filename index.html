@@ -203,6 +203,11 @@
 
             <!-- Form -->
             <form id="signupForm" onsubmit="submitSignup(event)" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <input type="text" required name="firstName" placeholder="First Name" class="field" autocomplete="given-name">
+                <input type="text" required name="lastName" placeholder="Last Name" class="field" autocomplete="family-name">
+              </div>
+
               <input type="text" required name="username" placeholder="Username" class="field" autocomplete="username">
 
               <input type="email" required name="email" placeholder="Email" class="field" autocomplete="email">
@@ -224,8 +229,11 @@
               <!-- Referrer's code (auto-fills from URL) -->
               <input type="text" name="referrerCode" id="referrerCodeField" placeholder="Referrer's Code (Optional)" class="field">
 
+              <!-- Validation / submit errors -->
+              <p id="formError" class="text-sm text-red-400 font-semibold" style="display: none;"></p>
+
               <!-- Join Now -->
-              <button type="submit" class="btn-cta w-full py-4 rounded-xl font-black text-base mt-2">
+              <button type="submit" id="submitBtn" class="btn-cta w-full py-4 rounded-xl font-black text-base mt-2">
                 Join Now
               </button>
             </form>
@@ -236,19 +244,6 @@
               <a href="#" class="text-mg-orange font-semibold hover:text-mg-yellow">Login</a>
             </div>
 
-          </div>
-
-          <!-- Success card (replaces form on submit) -->
-          <div id="successCard" class="mt-8 bg-mg-panel-2 rounded-2xl p-6 sm:p-8 text-center" style="display: none;">
-            <div class="text-6xl mb-4">🎉</div>
-            <h3 class="text-2xl font-black text-mg-cream mb-2">You're in!</h3>
-            <p class="text-mg-cream-2 mb-4">Your <span id="successOffer">$500 Welcome Pack</span> is ready. Time to make your first deposit.</p>
-            <div class="bg-mg-panel rounded-xl p-4 mb-4 text-left">
-              <div class="text-xs font-bold text-mg-cream-3 mb-2">POSTBACK PAYLOAD (fake — what would fire to backend):</div>
-              <pre id="signupPayload" class="text-[10px] text-mg-cream-2 font-mono overflow-x-auto"></pre>
-            </div>
-            <button onclick="resetForm()" class="btn-cta px-8 py-3 rounded-xl font-black">Start playing</button>
-            <button onclick="resetForm()" class="ml-2 text-sm text-mg-cream-3 underline hover:text-mg-cream">Try again</button>
           </div>
 
           <!-- Compliance strip -->
@@ -466,7 +461,6 @@
         if (amountMatch) {
           const amount = amountMatch[0];
           document.getElementById('offerAmount').textContent = `$${amount}`;
-          document.getElementById('successOffer').textContent = `$${amount} Welcome Pack`;
           const stickyLabel = document.getElementById('stickyCtaLabel');
           if (stickyLabel) stickyLabel.textContent = `Register & claim my $${amount}`;
         }
@@ -516,49 +510,67 @@
     // ------------------------------------------------------------------
     // Signup submit
     // ------------------------------------------------------------------
+    const WELCOME_URL = 'https://dev.mambo.casino/welcome';
+
+    function showFormError(msg) {
+      const box = document.getElementById('formError');
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
     async function submitSignup(e) {
       e.preventDefault();
       const form = e.target;
-      const attr = getStoredAttribution() || {};
+      const btn = document.getElementById('submitBtn');
+      document.getElementById('formError').style.display = 'none';
 
+      // Nothing downstream compares these, so it has to happen here.
+      if (form.password.value !== form.confirmPassword.value) {
+        showFormError('Passwords do not match.');
+        form.confirmPassword.focus();
+        return;
+      }
+
+      const attr = getStoredAttribution() || {};
       const payload = {
+        firstName: form.firstName.value,
+        lastName: form.lastName.value,
         username: form.username.value,
         email: form.email.value,
         phone: form.phone.value || null,
+        password: form.password.value,
         referrerCode: form.referrerCode.value || null,
         attribution: attr,
         client_timestamp: new Date().toISOString(),
       };
 
-      console.log('[MOCK] Signup payload that would POST to /api/auth/register:', payload);
-      const postbackPayload = {
-        event: 'signup',
-        click_id: attr.click_id,
-        campaign: attr.utm_campaign,
-        source: attr.utm_source,
-        medium: attr.utm_medium,
-        referrer_code: payload.referrerCode,
-        occurred_at: new Date().toISOString(),
-      };
-      console.log('[MOCK] Postback that would fire to marketing tool:', postbackPayload);
+      btn.disabled = true;
+      btn.style.opacity = '0.6';
+      btn.textContent = 'Creating your account…';
 
-      saveSignupToLocal(payload);
-      const webhookResult = await sendToWebhook(payload);
+      try {
+        const res = await fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok || !result.ok) {
+          throw new Error(result.error || `Signup failed (${res.status})`);
+        }
 
-      // Show success card, hide form
-      document.getElementById('registerCard').style.display = 'none';
-      document.getElementById('successCard').style.display = 'block';
-      const displayPayload = { ...payload };
-      if (webhookResult) displayPayload._webhookResult = webhookResult;
-      document.getElementById('signupPayload').textContent = JSON.stringify(displayPayload, null, 2);
-      refreshDebug();
-    }
-
-    function resetForm() {
-      document.getElementById('successCard').style.display = 'none';
-      document.getElementById('registerCard').style.display = 'block';
-      document.getElementById('signupForm').reset();
-      personalize(); // re-fill referrer code from URL
+        // Keep a local copy for the debug panel, then hand off to the welcome page.
+        saveSignupToLocal(payload);
+        await sendToWebhook(payload);
+        window.location.href = WELCOME_URL;
+      } catch (err) {
+        // Never redirect on failure — that would silently lose the signup.
+        console.error('Signup failed:', err);
+        showFormError('Something went wrong creating your account. Please try again.');
+        btn.disabled = false;
+        btn.style.opacity = '';
+        btn.textContent = 'Join Now';
+      }
     }
 
     // ------------------------------------------------------------------
@@ -570,6 +582,8 @@
       try {
         const existing = getStoredSignups();
         const record = {
+          firstName: payload.firstName,
+          lastName: payload.lastName,
           username: payload.username,
           email: payload.email,
           phone: payload.phone,
@@ -669,12 +683,9 @@
     function updateStickyCta() {
       const sticky = document.getElementById('stickyCta');
       const card = document.getElementById('registerCard');
-      const successCard = document.getElementById('successCard');
       if (!sticky || !card) return;
       // Hide on desktop (CSS also enforces via media query)
       if (window.innerWidth >= 1024) { sticky.style.display = 'none'; return; }
-      // Hide if success card is showing (form submitted)
-      if (successCard && successCard.style.display === 'block') { sticky.style.display = 'none'; return; }
       // Hide if the register card is at least partially visible
       const rect = card.getBoundingClientRect();
       const inView = rect.top < window.innerHeight - 100 && rect.bottom > 100;
