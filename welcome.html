@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+  <title>Mango — You're on the list</title>
+  <meta name="description" content="You're on the list. Mango is opening soon — $500 + 200 free spins waiting for you. 18+.">
+  <meta name="robots" content="noindex">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'mg-bg': '#050506',
+            'mg-panel': '#0f0f14',
+            'mg-panel-2': '#1a1a22',
+            'mg-panel-3': '#22222c',
+            'mg-cream': '#f5f0e8',
+            'mg-cream-2': '#c9c3b8',
+            'mg-cream-3': '#8a8579',
+            'mg-muted': '#6b6b74',
+            'mg-pink': '#ff2d92',
+            'mg-orange': '#ff8a3d',
+            'mg-yellow': '#ffb833',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    html, body { overflow-x: hidden; }
+    * { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+    .bg-mg-grad { background: linear-gradient(135deg, #ffb833 0%, #ff8a3d 30%, #ff5f6d 60%, #ff2d92 100%); }
+    .text-mg-grad { background: linear-gradient(135deg, #ffb833 0%, #ff8a3d 40%, #ff2d92 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* ---- Stay tuned bar ---- */
+    .stay-bar {
+      background: linear-gradient(135deg, #ffb833 0%, #ff8a3d 50%, #ff2d92 100%);
+      color: #000;
+    }
+    .stay-dot {
+      width: 8px; height: 8px; border-radius: 999px; background: #000;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    /* ---- Hero ---- */
+    .hero-grad { background: linear-gradient(120deg, #ffb833 0%, #ff8a3d 28%, #ff5f6d 58%, #ff2d92 100%); }
+    .hero-art-bg {
+      background:
+        radial-gradient(ellipse at 30% 40%, rgba(255, 184, 51, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse at 70% 60%, rgba(255, 45, 146, 0.4) 0%, transparent 60%),
+        linear-gradient(135deg, #3a1e1e 0%, #1a0a1a 50%, #2a0a2a 100%);
+    }
+
+    .mono { font-family: 'Consolas', 'Monaco', monospace; letter-spacing: 0.08em; }
+
+    /* ---- Game tiles ----
+       PLACEHOLDER ART: these are CSS gradients standing in for real game
+       thumbnails. Drop images into assets/games/ and swap the <div> for an
+       <img> when the art lands. */
+    .game-tile {
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px;
+    }
+    .game-tile::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.15) 55%, transparent 100%);
+    }
+    .game-tile > * { position: relative; z-index: 1; }
+    .g1 { background: linear-gradient(160deg, #ff6ec7 0%, #7b2ff7 55%, #2b0b4a 100%); }
+    .g2 { background: linear-gradient(160deg, #3fd0c9 0%, #1f7a8c 55%, #06283d 100%); }
+    .g3 { background: linear-gradient(160deg, #ffb833 0%, #c2410c 55%, #3b1206 100%); }
+    .g4 { background: linear-gradient(160deg, #ff5f6d 0%, #a21caf 55%, #2e1065 100%); }
+    .g5 { background: linear-gradient(160deg, #fbbf24 0%, #92400e 55%, #1c1917 100%); }
+    .g6 { background: linear-gradient(160deg, #60a5fa 0%, #4c1d95 55%, #1e1b4b 100%); }
+
+    .games-scroll {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 42%;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+    .games-scroll > * { scroll-snap-align: start; }
+    .games-scroll::-webkit-scrollbar { height: 6px; }
+    .games-scroll::-webkit-scrollbar-thumb { background: #22222c; border-radius: 999px; }
+    @media (min-width: 640px) {
+      .games-scroll { grid-auto-columns: 26%; }
+    }
+    @media (min-width: 1024px) {
+      .games-scroll {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(6, 1fr);
+        overflow-x: visible;
+      }
+    }
+
+    @media (min-width: 1440px) {
+      .main-container { max-width: 1200px; }
+    }
+
+    /* ===== Responsive tuning (mirrors index.html) ===== */
+
+    /* Tablet portrait (768–1023px) — go side-by-side early so tablets don't
+       get a stacked, mobile-looking hero. */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .hero-grid { grid-template-columns: 1.1fr 1fr !important; }
+      /* Undo the phone stacking order: copy back to the left, art to the right. */
+      .hero-grid .hero-copy { order: 1 !important; }
+      .hero-grid .hero-art  { order: 2 !important; }
+    }
+
+    /* Very small phones (320–374px) — tighten padding and stat chips so the
+       "<60s" chip doesn't wrap. */
+    @media (max-width: 374px) {
+      .container-pad { padding-left: 12px !important; padding-right: 12px !important; }
+      .hero-pad { padding: 18px !important; }
+      .stat-chip { padding-left: 6px !important; padding-right: 6px !important; }
+      .stat-chip .stat-value { font-size: 14px !important; }
+      .stat-chip .stat-label { font-size: 8px !important; letter-spacing: 0.04em !important; }
+      .games-scroll { grid-auto-columns: 48% !important; }
+      .stay-bar-text { font-size: 11px !important; }
+    }
+
+    /* Landscape phones (short viewport) — don't let the hero art eat the fold. */
+    @media (max-height: 500px) and (max-width: 900px) {
+      .hero-art { min-height: 160px !important; }
+      .hero-grid { grid-template-columns: 1.1fr 1fr !important; }
+      .hero-grid .hero-copy { order: 1 !important; }
+      .hero-grid .hero-art  { order: 2 !important; }
+    }
+
+    /* Fluid section headings — avoids a hard jump at the sm: breakpoint. */
+    .section-h2 { font-size: clamp(1.05rem, 3.6vw, 1.5rem); }
+    .closing-h2 { font-size: clamp(1.25rem, 5vw, 1.875rem); }
+
+    /* Long unbroken words (names, emails) must never widen the page. */
+    h1, h2, p { overflow-wrap: break-word; }
+  </style>
+</head>
+<body class="bg-mg-bg text-mg-cream min-h-screen">
+
+  <!-- STAY TUNED BAR -->
+  <div class="stay-bar">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center gap-2.5 text-center">
+      <span class="stay-dot flex-shrink-0"></span>
+      <span class="stay-bar-text font-black text-xs sm:text-sm tracking-wide">
+        STAY TUNED — COMING SOON
+      </span>
+      <span class="hidden sm:inline text-xs font-semibold opacity-70">·</span>
+      <span class="hidden sm:inline text-xs font-semibold opacity-80">
+        You're on the list. We'll message you the moment doors open.
+      </span>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="border-b border-mg-panel-2">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <a href="/" class="text-2xl sm:text-3xl font-black text-mg-grad">Mango</a>
+      <span class="text-[11px] sm:text-xs font-bold text-mg-cream-3 border border-mg-panel-3 rounded-full px-3 py-1.5">
+        Registration opens soon
+      </span>
+    </div>
+  </header>
+
+  <main class="main-container container-pad max-w-6xl mx-auto px-3 sm:px-6 pb-14">
+
+    <!-- STAY TUNED banner — first thing a lead sees after submitting -->
+    <section class="mt-4 sm:mt-6 rounded-2xl sm:rounded-3xl border border-mg-orange/25 bg-mg-panel px-4 py-4 sm:py-5 text-center">
+      <div class="text-mg-orange font-black tracking-[0.2em] text-[10px] sm:text-xs mono">STAY TUNED</div>
+      <div class="mt-1 font-black text-mg-grad leading-tight" style="font-size: clamp(1.5rem, 5.5vw, 2.25rem);">
+        Coming Soon
+      </div>
+      <p class="mt-1.5 text-mg-cream-3 text-xs sm:text-sm font-semibold">
+        We'll message you the moment Mango opens.
+      </p>
+    </section>
+
+    <!-- HERO -->
+    <section class="mt-3 sm:mt-4 hero-grad rounded-2xl sm:rounded-3xl overflow-hidden">
+      <div class="hero-grid hero-pad grid lg:grid-cols-[1.15fr,1fr] gap-5 sm:gap-6 p-5 sm:p-8 lg:p-10">
+
+        <!-- Hero copy — stacks BELOW the art on phones, sits left when side-by-side -->
+        <div class="hero-copy flex flex-col justify-center order-2 lg:order-1">
+          <div class="inline-flex self-start items-center gap-2 bg-black/25 rounded-full px-3 py-1.5 mb-4">
+            <span class="text-black text-[10px] sm:text-xs font-black tracking-widest mono">✦ YOU'RE IN</span>
+          </div>
+
+          <h1 class="font-black text-black leading-[1.05]" style="font-size: clamp(1.75rem, 6vw, 3rem);">
+            You're on the list
+          </h1>
+          <p class="mt-3 text-black/80 font-bold text-base sm:text-lg leading-snug">
+            Your <span class="text-black">$500 + 200 free spins</span> welcome pack is reserved.
+            Mango isn't open yet — we'll message you the second it is.
+          </p>
+
+          <!-- Stat chips -->
+          <div class="mt-5 grid grid-cols-3 gap-2 sm:gap-3 max-w-md">
+            <div class="stat-chip bg-black/80 rounded-xl px-3 py-2.5 text-center">
+              <div class="stat-value text-mg-yellow font-black text-base sm:text-xl mono">100%</div>
+              <div class="stat-label text-mg-cream-3 text-[9px] sm:text-[10px] font-bold tracking-widest mono whitespace-nowrap">MATCH</div>
+            </div>
+            <div class="stat-chip bg-black/80 rounded-xl px-3 py-2.5 text-center">
+              <div class="stat-value text-mg-yellow font-black text-base sm:text-xl mono">200</div>
+              <div class="stat-label text-mg-cream-3 text-[9px] sm:text-[10px] font-bold tracking-widest mono whitespace-nowrap">SPINS</div>
+            </div>
+            <div class="stat-chip bg-black/80 rounded-xl px-3 py-2.5 text-center">
+              <div class="stat-value text-mg-yellow font-black text-base sm:text-xl mono">&lt;60s</div>
+              <div class="stat-label text-mg-cream-3 text-[9px] sm:text-[10px] font-bold tracking-widest mono whitespace-nowrap">TO PLAY</div>
+            </div>
+          </div>
+
+          <!-- No CTA on purpose: there is nothing to click through to yet. -->
+          <p class="mt-5 text-[11px] sm:text-xs text-black/70 font-semibold">
+            18+ · Licensed &amp; encrypted · T&amp;Cs apply ·
+            <a href="https://www.begambleaware.org/" target="_blank" rel="noopener" class="underline">BeGambleAware.org</a>
+          </p>
+        </div>
+
+        <!-- Hero art -->
+        <div class="hero-art relative rounded-2xl overflow-hidden hero-art-bg order-1 lg:order-2"
+             style="min-height: clamp(180px, 30vh, 420px);">
+          <picture>
+            <source media="(min-width: 768px)" srcset="assets/hero-zeus.png">
+            <img src="assets/hero-zeus-mobile.png"
+                 alt="Zeus holding a lightning bolt before the temple of Olympus"
+                 class="absolute inset-0 w-full h-full object-cover"
+                 decoding="async">
+          </picture>
+          <div class="absolute top-3 left-3 bg-black/70 rounded-md px-2 py-1">
+            <span class="text-mg-yellow text-[9px] font-black tracking-widest mono">FEATURED</span>
+          </div>
+          <div class="absolute bottom-0 left-0 right-0 p-3 sm:p-4 bg-gradient-to-t from-black/90 to-transparent">
+            <div class="font-black text-white text-sm sm:text-base">Gates of Olympus</div>
+            <div class="text-mg-cream-3 text-[11px] sm:text-xs">Your 200 spins land here</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT HAPPENS NEXT -->
+    <section class="mt-6 sm:mt-8">
+      <div class="text-[10px] sm:text-xs font-black tracking-[0.2em] text-mg-cream-3 mono mb-2">WHAT HAPPENS NEXT</div>
+      <h2 class="section-h2 font-black text-white mb-4">
+        Three <span class="text-mg-grad">steps</span>, and you're playing
+      </h2>
+
+      <div class="grid sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-mg-panel border border-mg-panel-2 rounded-2xl p-4 sm:p-5">
+          <div class="text-mg-orange font-black text-lg mono mb-2">01</div>
+          <div class="font-black text-mg-cream text-sm sm:text-base mb-1.5">You're registered</div>
+          <p class="text-xs sm:text-sm text-mg-cream-3 leading-relaxed">
+            Your details are saved and your welcome pack is held against your email. Nothing else to do right now.
+          </p>
+        </div>
+        <div class="bg-mg-panel border border-mg-panel-2 rounded-2xl p-4 sm:p-5">
+          <div class="text-mg-orange font-black text-lg mono mb-2">02</div>
+          <div class="font-black text-mg-cream text-sm sm:text-base mb-1.5">We message you at launch</div>
+          <p class="text-xs sm:text-sm text-mg-cream-3 leading-relaxed">
+            One email or SMS with your link. Early sign-ups go through first, before the doors open publicly.
+          </p>
+        </div>
+        <div class="bg-mg-panel border border-mg-panel-2 rounded-2xl p-4 sm:p-5">
+          <div class="text-mg-orange font-black text-lg mono mb-2">03</div>
+          <div class="font-black text-mg-cream text-sm sm:text-base mb-1.5">Deposit and play</div>
+          <p class="text-xs sm:text-sm text-mg-cream-3 leading-relaxed">
+            We match your first deposit 100% up to $500 and drop 200 free spins into Gates of Olympus automatically.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMES TEASER -->
+    <section class="mt-6 sm:mt-8">
+      <div class="flex items-end justify-between mb-3">
+        <h2 class="section-h2 font-black text-white">Waiting for you at launch</h2>
+        <span class="text-xs sm:text-sm font-bold text-mg-cream-3 flex-shrink-0 ml-3">4,200+ games</span>
+      </div>
+
+      <div class="games-scroll">
+        <div class="game-tile g1"><div class="text-white font-black text-[11px] sm:text-xs leading-tight">Sweet Bonanza</div></div>
+        <div class="game-tile g2"><div class="text-white font-black text-[11px] sm:text-xs leading-tight">Big Bass Bonanza</div></div>
+        <div class="game-tile g3"><div class="text-white font-black text-[11px] sm:text-xs leading-tight">Wild West Gold</div></div>
+        <div class="game-tile g4"><div class="text-white font-black text-[11px] sm:text-xs leading-tight">Hot Fiesta</div></div>
+        <div class="game-tile g5"><div class="text-white font-black text-[11px] sm:text-xs leading-tight">Mustang Gold</div></div>
+        <div class="game-tile g6"><div class="text-white font-black text-[11px] sm:text-xs leading-tight">Gates of Olympus</div></div>
+      </div>
+    </section>
+
+    <!-- TRUST STRIP -->
+    <section class="mt-6 sm:mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-mg-panel border border-mg-panel-2 rounded-xl px-4 py-3.5">
+        <div class="text-lg mb-1">🛡</div>
+        <div class="font-black text-mg-cream text-xs sm:text-sm leading-tight">Licensed operator</div>
+        <div class="text-[11px] text-mg-cream-3">Regulated &amp; audited</div>
+      </div>
+      <div class="bg-mg-panel border border-mg-panel-2 rounded-xl px-4 py-3.5">
+        <div class="text-lg mb-1">🔒</div>
+        <div class="font-black text-mg-cream text-xs sm:text-sm leading-tight">Encrypted</div>
+        <div class="text-[11px] text-mg-cream-3">Bank-grade security</div>
+      </div>
+      <div class="bg-mg-panel border border-mg-panel-2 rounded-xl px-4 py-3.5">
+        <div class="text-lg mb-1">⚡</div>
+        <div class="font-black text-mg-cream text-xs sm:text-sm leading-tight">Fast payouts</div>
+        <div class="text-[11px] text-mg-cream-3">Withdraw in 1–3 days</div>
+      </div>
+      <div class="bg-mg-panel border border-mg-panel-2 rounded-xl px-4 py-3.5">
+        <div class="text-lg mb-1">🎰</div>
+        <div class="font-black text-mg-cream text-xs sm:text-sm leading-tight">4,200+ games</div>
+        <div class="text-[11px] text-mg-cream-3">40+ studios</div>
+      </div>
+    </section>
+
+    <!-- CLOSING BAND -->
+    <section class="mt-6 sm:mt-8 bg-mg-panel border border-mg-panel-2 rounded-2xl p-6 sm:p-10 text-center">
+      <h2 class="closing-h2 font-black text-white">Nearly ready to play</h2>
+      <p class="mt-2 text-sm sm:text-base text-mg-cream-3 max-w-xl mx-auto leading-relaxed">
+        Keep an eye on your inbox — we'll send your registration link as soon as Mango goes live.
+        Add us to your contacts so it doesn't land in spam.
+      </p>
+      <div class="mt-5 inline-flex items-center gap-2 bg-mg-panel-2 rounded-full px-4 py-2.5">
+        <span class="stay-dot" style="background: #ff8a3d;"></span>
+        <span class="text-xs sm:text-sm font-black text-mg-cream tracking-wide mono">LAUNCHING SOON</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER (matches index.html) -->
+  <footer class="bg-mg-panel border-t border-mg-panel-2">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8"
+         style="padding-bottom: max(24px, env(safe-area-inset-bottom));">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-4">
+        <div class="text-xl sm:text-2xl font-black text-mg-grad">Mango</div>
+        <div class="flex items-start sm:items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="bg-mg-panel-2 border-2 border-red-500 text-red-500 font-black text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full whitespace-nowrap">18+</div>
+          <span class="text-[11px] sm:text-xs text-mg-cream-3">Only players over 18. Licensed &amp; regulated in Curaçao (#8048/JAZ 2020-013).</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-2 text-[11px] sm:text-xs text-mg-cream-3 mb-4">
+        <a href="#" class="hover:text-mg-cream">Terms &amp; Conditions</a>
+        <span class="opacity-50">·</span>
+        <a href="#" class="hover:text-mg-cream">Privacy Policy</a>
+        <span class="opacity-50">·</span>
+        <a href="#" class="hover:text-mg-cream">Responsible Gambling</a>
+        <span class="opacity-50">·</span>
+        <a href="#" class="hover:text-mg-cream">Support</a>
+      </div>
+      <div class="border-t border-mg-panel-2 pt-4 text-[11px] sm:text-xs text-mg-cream-3 leading-relaxed">
+        <p class="font-bold text-mg-cream-2 mb-2">Play responsibly</p>
+        <p>Gambling can be addictive. Please play responsibly.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Greet by name if the signup page passed one through (?name=John).
+    (function () {
+      const name = new URLSearchParams(window.location.search).get('name');
+      if (!name) return;
+      const h1 = document.querySelector('h1');
+      if (h1) h1.textContent = `You're on the list, ${name}`;
+    })();
+  </script>
+</body>
+</html>

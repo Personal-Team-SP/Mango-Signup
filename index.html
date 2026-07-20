@@ -514,7 +514,9 @@
     // ------------------------------------------------------------------
     // Signup submit
     // ------------------------------------------------------------------
-    const WELCOME_URL = 'https://dev.mambo.casino/welcome';
+    // Pre-signup campaign: Join Now lands on our own "stay tuned" page, not the
+    // live casino — there is nothing for a lead to do there yet.
+    const WELCOME_URL = '/welcome';
 
     function showFormError(msg) {
       const box = document.getElementById('formError');
@@ -560,7 +562,7 @@
         // Keep a local copy for the debug panel, then hand off to the welcome page.
         saveSignupToLocal(payload);
         await sendToWebhook(payload);
-        window.location.href = WELCOME_URL;
+        window.location.href = `${WELCOME_URL}?name=${encodeURIComponent(payload.firstName)}`;
       } catch (err) {
         // Never redirect on failure — that would silently lose the signup.
         console.error('Signup failed:', err);
