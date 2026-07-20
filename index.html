@@ -556,7 +556,14 @@
         });
         const result = await res.json().catch(() => ({}));
         if (!res.ok || !result.ok) {
-          throw new Error(result.error || `Signup failed (${res.status})`);
+          // TEMPORARY: surface the CRM's own status/message on the page while
+          // the integration is being wired up. Revert to a generic message
+          // once signups are confirmed working.
+          const detail = [
+            result.crmStatus ? `CRM ${result.crmStatus}` : null,
+            result.crmBody || result.error,
+          ].filter(Boolean).join(' — ');
+          throw new Error(detail || `Signup failed (${res.status})`);
         }
 
         // Keep a local copy for the debug panel, then hand off to the welcome page.
@@ -566,7 +573,7 @@
       } catch (err) {
         // Never redirect on failure — that would silently lose the signup.
         console.error('Signup failed:', err);
-        showFormError('Something went wrong creating your account. Please try again.');
+        showFormError(String(err.message || err));
         btn.disabled = false;
         btn.style.opacity = '';
         btn.textContent = 'Join Now';
