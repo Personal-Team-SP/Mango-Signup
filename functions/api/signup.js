@@ -58,6 +58,11 @@ export async function onRequestPost({ request, env }) {
       'utm_source': attr.utm_source || '',
       'utm_campaign': attr.utm_campaign || '',
       'utm_content': attr.utm_content || '',
+      // captured_at is stamped when the visitor FIRST arrived with campaign
+      // params (first-touch, kept for 30 days) — so the gap between these two
+      // is how long a lead took to decide.
+      'first_click_at': attr.captured_at || '',
+      'signup_at': form.client_timestamp || new Date().toISOString(),
     },
   };
 
