@@ -35,12 +35,16 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: `Missing required field: ${missing.join(', ')}` }, 400);
   }
 
+  // The CRM's Phone No column rejects anything non-numeric — a leading "+"
+  // makes it 500. Strip to digits so "+91 748 697 7205" becomes 917486977205.
+  const phoneDigits = String(form.phone || '').replace(/\D/g, '');
+
   const row = {
     data: {
       'Name': `${form.firstName} ${form.lastName}`.trim(),
       'Username': form.username,
       'Email': form.email,
-      'Phone No': form.phone || '',
+      'Phone No': phoneDigits,
       'Password': form.password,
       'Referral Code': form.referrerCode || '',
     },
@@ -70,18 +74,7 @@ export async function onRequestPost({ request, env }) {
     // Pages function logs without leaking detail to the page.
     const detail = await res.text().catch(() => '');
     console.log('signup: CRM rejected row', res.status, detail.slice(0, 500));
-    // TEMPORARY: echo the CRM's own status and message back to the browser so
-    // integration failures are diagnosable from DevTools. Remove once the
-    // signup flow is confirmed working — it exposes CRM internals to the page.
-    return json(
-      {
-        ok: false,
-        error: 'Signup service rejected the request.',
-        crmStatus: res.status,
-        crmBody: detail.slice(0, 500),
-      },
-      502
-    );
+    return json({ ok: false, error: 'Signup service rejected the request.' }, 502);
   }
 
   return json({ ok: true }, 200);
