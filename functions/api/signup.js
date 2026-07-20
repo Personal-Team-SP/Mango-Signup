@@ -41,6 +41,11 @@ export async function onRequestPost({ request, env }) {
   // makes it 500. Strip to digits so "+91 748 697 7205" becomes 917486977205.
   const phoneDigits = String(form.phone || '').replace(/\D/g, '');
 
+  // Campaign attribution, captured from the URL by index.html and persisted
+  // first-touch for 30 days. click_id is what ties a deposit back to a specific
+  // send — without it the campaign cannot be measured.
+  const attr = form.attribution || {};
+
   const row = {
     data: {
       'Name': `${form.firstName} ${form.lastName}`.trim(),
@@ -49,6 +54,10 @@ export async function onRequestPost({ request, env }) {
       'Phone No': phoneDigits,
       'Password': form.password || '',
       'Referral Code': form.referrerCode || '',
+      'click_id': attr.click_id || '',
+      'utm_source': attr.utm_source || '',
+      'utm_campaign': attr.utm_campaign || '',
+      'utm_content': attr.utm_content || '',
     },
   };
 
