@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+  <title>Mango — $500 Welcome Pack</title>
+  <meta name="description" content="$500 Welcome Pack across your first 3 deposits. Register in under 60 seconds. AU/NZ only. 18+.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'mg-bg': '#050506',
+            'mg-panel': '#0f0f14',
+            'mg-panel-2': '#1a1a22',
+            'mg-panel-3': '#22222c',
+            'mg-cream': '#f5f0e8',
+            'mg-cream-2': '#c9c3b8',
+            'mg-cream-3': '#8a8579',
+            'mg-muted': '#6b6b74',
+            'mg-pink': '#ff2d92',
+            'mg-orange': '#ff8a3d',
+            'mg-yellow': '#ffb833',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      /* iOS safe-area handling for notched devices */
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    .bg-mg-grad { background: linear-gradient(135deg, #ffb833 0%, #ff8a3d 30%, #ff5f6d 60%, #ff2d92 100%); }
+    .text-mg-grad { background: linear-gradient(135deg, #ffb833 0%, #ff8a3d 40%, #ff2d92 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .btn-cta { background: linear-gradient(135deg, #ffb833 0%, #ff8a3d 50%, #ff2d92 100%); color: #000; min-height: 48px; }
+    .btn-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(255, 45, 146, 0.45); }
+    .btn-cta:active { transform: translateY(0); }
+    .btn-cta { transition: all 0.2s ease; }
+    /* Prevent iOS input zoom + guarantee tap target */
+    input, select, textarea, button { font-size: 16px !important; }
+    button { min-height: 44px; }
+    * { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    /* Debug panel */
+    .debug-panel { font-family: 'Consolas', 'Monaco', monospace; font-size: 11px; }
+    /* Hero art pattern background */
+    .hero-art-bg {
+      background:
+        radial-gradient(ellipse at 30% 40%, rgba(255, 184, 51, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse at 70% 60%, rgba(255, 45, 146, 0.4) 0%, transparent 60%),
+        linear-gradient(135deg, #3a1e1e 0%, #1a0a1a 50%, #2a0a2a 100%);
+    }
+    .hero-art-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(255, 184, 51, 0.06) 1px, transparent 2px);
+      background-size: 30px 30px;
+      opacity: 0.6;
+    }
+    /* Field styles */
+    .field {
+      background: #0a0a10;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      color: #f5f0e8;
+      padding: 14px 16px;
+      width: 100%;
+      min-height: 48px;
+      transition: border 0.2s;
+    }
+    .field:focus { outline: none; border-color: #ff8a3d; }
+    .field::placeholder { color: #6b6b74; }
+    /* Tab pill */
+    .tab-active { background: linear-gradient(135deg, #ffb833 0%, #ff8a3d 100%); color: #000; font-weight: 700; }
+    .tab-inactive { background: transparent; color: #8a8579; }
+    /* Cookie banner slide */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .slide-up { animation: slideUp 0.3s ease-out; }
+    /* Field with inline button */
+    .field-with-action { display: flex; align-items: stretch; background: #0a0a10; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; overflow: hidden; min-height: 48px; }
+    .field-with-action:focus-within { border-color: #ff8a3d; }
+    .field-with-action input { border: none; background: transparent; flex: 1; padding: 14px 16px; color: #f5f0e8; min-width: 0; }
+    .field-with-action input:focus { outline: none; }
+    .field-with-action button { padding: 0 16px; font-size: 13px !important; font-weight: 700; color: #ff8a3d; background: transparent; border: none; cursor: pointer; white-space: nowrap; transition: color 0.2s; }
+    .field-with-action button:hover { color: #ffb833; }
+    /* Password toggle */
+    .pw-field { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: #6b6b74; cursor: pointer;
+      font-size: 18px !important;
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 40px;
+    }
+    .pw-toggle:hover { color: #f5f0e8; }
+
+    /* ===== Responsive tuning ===== */
+
+    /* Very small phones (iPhone SE, 320-374px) */
+    @media (max-width: 374px) {
+      .register-card { padding: 20px !important; }
+      .container-pad { padding-left: 12px !important; padding-right: 12px !important; }
+    }
+
+    /* Landscape phones (short height) — avoid over-tall hero */
+    @media (max-height: 500px) and (max-width: 900px) {
+      .hero-art-container { min-height: 200px !important; }
+      .site-header { padding-top: 12px !important; padding-bottom: 12px !important; }
+    }
+
+    /* Tablet portrait (768-1023px) — enable 2-col layout earlier so tablets get side-by-side */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .lp-grid { grid-template-columns: 1fr 1fr !important; }
+      .lp-grid .lp-left { order: 1 !important; }
+      .lp-grid .lp-right { order: 2 !important; }
+      .hero-art-container { min-height: 100% !important; }
+    }
+
+    /* Prevent horizontal scroll on any screen */
+    html, body { overflow-x: hidden; }
+
+    /* Sticky "Register" button on mobile only, shows when form scrolled out of view */
+    .sticky-mobile-cta {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 40;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 15px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 138, 61, 0.2);
+    }
+    @media (min-width: 1024px) {
+      .sticky-mobile-cta { display: none !important; }
+    }
+
+    /* Debug panel — never overflow narrow screens */
+    #debugPanel {
+      max-width: calc(100vw - 24px);
+    }
+    @media (max-width: 380px) {
+      #debugPanel { right: 8px; max-width: calc(100vw - 16px); }
+    }
+
+    /* Footer — reserve room for the sticky CTA on mobile only */
+    .site-footer { padding-bottom: max(env(safe-area-inset-bottom), 80px); }
+    @media (min-width: 1024px) {
+      .site-footer { padding-bottom: 0; }
+    }
+
+    /* Extra-wide screens — let the main card breathe */
+    @media (min-width: 1440px) {
+      .main-container { max-width: 1200px; }
+    }
+  </style>
+</head>
+<body class="bg-mg-bg text-mg-cream min-h-screen">
+
+  <!-- HEADER (centered logo) -->
+  <header class="site-header py-5 sm:py-7 flex justify-center">
+    <a href="/" class="text-3xl sm:text-4xl font-black text-mg-grad">Mango</a>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="main-container max-w-6xl mx-auto container-pad px-3 sm:px-6 pb-16">
+    <div class="bg-mg-panel rounded-2xl sm:rounded-3xl overflow-hidden relative">
+      <div class="lp-grid grid lg:grid-cols-[1fr,1fr]">
+
+        <!-- LEFT COLUMN: chip + headline + form -->
+        <div class="lp-left p-5 sm:p-8 lg:p-12 order-2 lg:order-1">
+
+          <!-- Breadcrumb chip -->
+          <div class="inline-flex items-center gap-2 bg-mg-panel-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-mg-cream-2 mb-6">
+            <span>🛡</span>
+            <span>Sign Up <span class="text-mg-orange">→</span> Deposit <span class="text-mg-orange">→</span> Play</span>
+          </div>
+
+          <!-- Headline -->
+          <h1 class="font-black text-white leading-tight"
+              style="font-size: clamp(1.375rem, 5vw, 2.5rem);">
+            Get <span id="offerAmount">$500</span> + 200 Free Spins
+            <br>
+            <span class="text-mg-grad">WELCOME PACK</span>
+          </h1>
+          <p id="offerGreeting" class="mt-3 text-sm text-mg-orange font-semibold hidden">
+            Welcome back, <span id="greetingName"></span>!
+          </p>
+
+          <!-- Register card -->
+          <div id="registerCard" class="register-card mt-6 sm:mt-8 bg-mg-panel-2 rounded-2xl p-5 sm:p-7">
+            <h2 class="text-xl font-black text-mg-cream text-center tracking-wide mb-5">REGISTER</h2>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-2 gap-2 mb-5 p-1 bg-mg-panel rounded-xl">
+              <button onclick="switchTab('email')" id="tabEmail" class="tab-active py-2.5 rounded-lg text-sm transition">Email</button>
+              <button onclick="switchTab('phone')" id="tabPhone" class="tab-inactive py-2.5 rounded-lg text-sm transition">Phone number</button>
+            </div>
+
+            <!-- Form -->
+            <form id="signupForm" onsubmit="submitSignup(event)" class="space-y-3">
+              <input type="text" required name="username" placeholder="Username" class="field" autocomplete="username">
+
+              <!-- Email + Get Code (email tab) -->
+              <div id="emailFieldWrap" class="field-with-action">
+                <input type="email" required name="email" placeholder="Email" autocomplete="email">
+                <button type="button" onclick="sendCode()">Get Code</button>
+              </div>
+
+              <!-- Phone (phone tab, hidden by default) -->
+              <div id="phoneFieldWrap" class="field-with-action" style="display: none;">
+                <input type="tel" name="phone" placeholder="Phone number" autocomplete="tel">
+                <button type="button" onclick="sendCode()">Get Code</button>
+              </div>
+
+              <!-- Verification code -->
+              <input type="text" required name="verificationCode" id="verificationCode" placeholder="Verification Code" class="field" autocomplete="one-time-code">
+
+              <!-- Password -->
+              <div class="pw-field">
+                <input type="password" required name="password" id="passwordField" minlength="8" placeholder="Password (min 8 chars)" class="field pr-12" autocomplete="new-password">
+                <button type="button" class="pw-toggle" onclick="togglePw('passwordField', this)">👁</button>
+              </div>
+
+              <!-- Confirm Password -->
+              <div class="pw-field">
+                <input type="password" required name="confirmPassword" id="confirmPasswordField" placeholder="Confirm Password" class="field pr-12" autocomplete="new-password">
+                <button type="button" class="pw-toggle" onclick="togglePw('confirmPasswordField', this)">👁</button>
+              </div>
+
+              <!-- Referrer's code (auto-fills from URL) -->
+              <input type="text" name="referrerCode" id="referrerCodeField" placeholder="Referrer's Code (Optional)" class="field">
+
+              <!-- Join Now -->
+              <button type="submit" class="btn-cta w-full py-4 rounded-xl font-black text-base mt-2">
+                Join Now
+              </button>
+            </form>
+
+            <!-- Under form -->
+            <div class="mt-4 text-center text-sm text-mg-cream-3">
+              Already have an account?
+              <a href="#" class="text-mg-orange font-semibold hover:text-mg-yellow">Login</a>
+            </div>
+
+          </div>
+
+          <!-- Success card (replaces form on submit) -->
+          <div id="successCard" class="mt-8 bg-mg-panel-2 rounded-2xl p-6 sm:p-8 text-center" style="display: none;">
+            <div class="text-6xl mb-4">🎉</div>
+            <h3 class="text-2xl font-black text-mg-cream mb-2">You're in!</h3>
+            <p class="text-mg-cream-2 mb-4">Your <span id="successOffer">$500 Welcome Pack</span> is ready. Time to make your first deposit.</p>
+            <div class="bg-mg-panel rounded-xl p-4 mb-4 text-left">
+              <div class="text-xs font-bold text-mg-cream-3 mb-2">POSTBACK PAYLOAD (fake — what would fire to backend):</div>
+              <pre id="signupPayload" class="text-[10px] text-mg-cream-2 font-mono overflow-x-auto"></pre>
+            </div>
+            <button onclick="resetForm()" class="btn-cta px-8 py-3 rounded-xl font-black">Start playing</button>
+            <button onclick="resetForm()" class="ml-2 text-sm text-mg-cream-3 underline hover:text-mg-cream">Try again</button>
+          </div>
+
+          <!-- Compliance strip -->
+          <p class="mt-6 text-xs text-mg-cream-3">
+            <span class="font-bold text-mg-cream-2">18+</span> · Licensed &amp; encrypted · T&amp;Cs apply ·
+            <a href="https://www.begambleaware.org/" target="_blank" class="underline hover:text-mg-cream">BeGambleAware.org</a>
+          </p>
+        </div>
+
+        <!-- RIGHT COLUMN: hero art -->
+        <div class="lp-right hero-art-container relative order-1 lg:order-2 overflow-hidden hero-art-bg"
+             style="min-height: clamp(240px, 40vh, 640px);">
+          <!-- Zeus hero art — separate crop for stacked (mobile) vs side-by-side layout -->
+          <picture>
+            <source media="(min-width: 768px)" srcset="assets/hero-zeus.png">
+            <img src="assets/hero-zeus-mobile.png"
+                 alt="Zeus holding a lightning bolt before the temple of Olympus"
+                 class="hero-art-img absolute inset-0 w-full h-full object-cover"
+                 decoding="async">
+          </picture>
+        </div>
+      </div>
+    </div>
+
+    <!-- BELOW: trust strip -->
+    <div class="mt-6 sm:mt-8 bg-mg-panel rounded-2xl p-4 sm:p-6 lg:p-8">
+      <div class="grid grid-cols-4 gap-2 sm:gap-6 text-center">
+        <div>
+          <div class="text-xl sm:text-2xl mb-1">🔒</div>
+          <div class="text-[10px] sm:text-sm font-semibold text-mg-cream leading-tight">Secure payments</div>
+        </div>
+        <div>
+          <div class="text-xl sm:text-2xl mb-1">⚡</div>
+          <div class="text-[10px] sm:text-sm font-semibold text-mg-cream leading-tight">Fast payouts</div>
+        </div>
+        <div>
+          <div class="text-xl sm:text-2xl mb-1">🎰</div>
+          <div class="text-[10px] sm:text-sm font-semibold text-mg-cream leading-tight">200+ games</div>
+        </div>
+        <div>
+          <div class="text-xl sm:text-2xl mb-1">🎧</div>
+          <div class="text-[10px] sm:text-sm font-semibold text-mg-cream leading-tight">24/7 support</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer bg-mg-panel border-t border-mg-panel-2">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-4">
+        <div class="text-xl sm:text-2xl font-black text-mg-grad">Mango</div>
+        <div class="flex items-start sm:items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="bg-mg-panel-2 border-2 border-red-500 text-red-500 font-black text-[10px] sm:text-xs px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full whitespace-nowrap">18+</div>
+          <span class="text-[11px] sm:text-xs text-mg-cream-3">Only players over 18. Licensed &amp; regulated in Curaçao (#8048/JAZ 2020-013).</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-2 text-[11px] sm:text-xs text-mg-cream-3 mb-4">
+        <a href="#" class="hover:text-mg-cream">Terms &amp; Conditions</a>
+        <span class="opacity-50">·</span>
+        <a href="#" class="hover:text-mg-cream">Privacy Policy</a>
+        <span class="opacity-50">·</span>
+        <a href="#" class="hover:text-mg-cream">Responsible Gambling</a>
+        <span class="opacity-50">·</span>
+        <a href="#" class="hover:text-mg-cream">Support</a>
+      </div>
+      <div class="border-t border-mg-panel-2 pt-4 text-[11px] sm:text-xs text-mg-cream-3 leading-relaxed">
+        <p class="font-bold text-mg-cream-2 mb-2">Play responsibly</p>
+        <p>Gambling can be addictive. Please play responsibly.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- STICKY MOBILE CTA (only shows below lg when register card is scrolled out of view) -->
+  <button id="stickyCta" class="sticky-mobile-cta btn-cta" onclick="scrollToRegister()">
+    <span id="stickyCtaLabel">Register &amp; claim my bonus</span>
+    <span>→</span>
+  </button>
+
+  <!-- COOKIE CONSENT BANNER -->
+  <div id="cookieBanner" class="fixed bottom-0 left-0 right-0 z-50 bg-mg-panel border-t border-mg-panel-2 slide-up"
+       style="display: none; padding: 16px calc(16px + env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
+      <div class="flex-1 text-sm text-mg-cream-2 min-w-0">
+        <p class="font-bold text-mg-cream mb-1">Cookie notice</p>
+        <p class="text-xs sm:text-sm">We use cookies to remember your session and track marketing attribution. See our <a href="#" class="text-mg-orange underline">Privacy Policy</a>.</p>
+      </div>
+      <div class="flex gap-2 w-full sm:w-auto flex-shrink-0">
+        <button onclick="dismissCookies('reject')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-mg-cream border border-mg-cream-3/30 hover:bg-mg-panel-2 transition whitespace-nowrap">Reject</button>
+        <button onclick="dismissCookies('accept')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-black bg-mg-grad hover:opacity-90 transition whitespace-nowrap">Accept all</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEBUG PANEL (toggle button removed — open via toggleDebug() in the console) -->
+  <div id="debugPanel" class="fixed z-50 bg-black/95 border border-mg-orange/40 rounded-xl p-4 w-[calc(100vw-2rem)] sm:w-96 max-h-[70vh] overflow-y-auto debug-panel"
+       style="display: none; bottom: max(140px, calc(env(safe-area-inset-bottom) + 140px)); right: 14px;">
+    <div class="flex items-center justify-between mb-3">
+      <div class="text-mg-orange font-bold text-xs">ATTRIBUTION DEBUG</div>
+      <button onclick="toggleDebug()" class="text-mg-cream-3 hover:text-mg-cream">×</button>
+    </div>
+    <div class="text-mg-cream-2 space-y-3">
+      <div>
+        <div class="text-mg-cream-3 mb-1">URL params captured:</div>
+        <pre id="debugParams" class="bg-mg-panel-2 rounded p-2 overflow-x-auto text-[10px]"></pre>
+      </div>
+      <div>
+        <div class="text-mg-cream-3 mb-1">Persisted to cookie + localStorage:</div>
+        <pre id="debugStored" class="bg-mg-panel-2 rounded p-2 overflow-x-auto text-[10px]"></pre>
+      </div>
+      <div>
+        <div class="text-mg-cream-3 mb-1">Consent state:</div>
+        <pre id="debugConsent" class="bg-mg-panel-2 rounded p-2 overflow-x-auto text-[10px]"></pre>
+      </div>
+
+      <!-- Captured signups -->
+      <div class="pt-3 border-t border-mg-panel-2">
+        <div class="flex items-center justify-between mb-1">
+          <div class="text-mg-cream-3">Captured signups: <span id="debugSignupCount" class="text-mg-orange font-bold">0</span></div>
+          <button onclick="clearSignups()" class="text-mg-cream-3 hover:text-mg-cream text-[10px] underline">Clear</button>
+        </div>
+        <pre id="debugSignups" class="bg-mg-panel-2 rounded p-2 overflow-x-auto text-[10px] max-h-40 overflow-y-auto">(none yet)</pre>
+      </div>
+
+      <!-- Webhook.site config -->
+      <div class="pt-3 border-t border-mg-panel-2">
+        <div class="text-mg-cream-3 mb-1">Webhook URL (webhook.site):</div>
+        <div class="flex gap-1">
+          <input id="webhookUrlInput" type="url" placeholder="https://webhook.site/your-uuid" class="flex-1 bg-mg-panel-2 border border-mg-cream-3/20 rounded px-2 py-1.5 text-[10px] text-mg-cream focus:outline-none focus:border-mg-orange" style="font-size: 11px;">
+          <button onclick="saveWebhookUrl()" class="bg-mg-orange text-black px-2 py-1.5 rounded text-[10px] font-bold hover:opacity-90">Save</button>
+        </div>
+        <div class="text-[10px] text-mg-cream-3 mt-1 leading-relaxed">
+          1. Open <a href="https://webhook.site" target="_blank" class="text-mg-orange underline">webhook.site</a>
+          2. Copy your unique URL 3. Paste + Save 4. Sign up → watch live
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-mg-panel-2">
+        <div class="text-mg-cream-3 mb-1">Last webhook POST:</div>
+        <pre id="debugLastWebhook" class="bg-mg-panel-2 rounded p-2 overflow-x-auto text-[10px]">(no signups posted yet)</pre>
+      </div>
+
+      <div class="pt-3 border-t border-mg-panel-2">
+        <div class="text-mg-cream-3 mb-1 text-[10px]">Try adding params to URL:</div>
+        <div class="text-[10px] text-mg-cream-3 leading-relaxed">
+          <code class="text-mg-orange break-all">?utm_source=sms&amp;utm_campaign=black_friday&amp;click_id=abc123&amp;bonus=WELCOME200&amp;ref=PARTNER_XYZ&amp;name=John</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ------------------------------------------------------------------
+    // Attribution: URL param capture -> cookie + localStorage
+    // ------------------------------------------------------------------
+    const TRACKED_PARAMS = [
+      'utm_source', 'utm_medium', 'utm_campaign', 'utm_content',
+      'click_id', 'sub_id', 'ref', 'affiliate', 'bonus', 'name',
+      'ma_token', 'channel_id'
+    ];
+    const COOKIE_NAME = 'mg_attribution';
+    const CONSENT_COOKIE = 'mg_consent';
+    const COOKIE_DAYS = 30;
+
+    function setCookie(name, value, days) {
+      const d = new Date();
+      d.setTime(d.getTime() + days * 24 * 60 * 60 * 1000);
+      document.cookie = `${name}=${encodeURIComponent(value)}; expires=${d.toUTCString()}; path=/; SameSite=Lax`;
+    }
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+      return m ? decodeURIComponent(m[2]) : null;
+    }
+
+    function captureAttribution() {
+      const params = new URLSearchParams(window.location.search);
+      const captured = {};
+      for (const key of TRACKED_PARAMS) {
+        const v = params.get(key);
+        if (v) captured[key] = v;
+      }
+      const existing = getStoredAttribution();
+      const shouldStore = Object.keys(captured).length > 0 && (!existing || Object.keys(existing).length === 0);
+      if (shouldStore) {
+        const payload = { ...captured, captured_at: new Date().toISOString() };
+        const json = JSON.stringify(payload);
+        try { localStorage.setItem(COOKIE_NAME, json); } catch (e) {}
+        setCookie(COOKIE_NAME, json, COOKIE_DAYS);
+        return payload;
+      }
+      return existing;
+    }
+
+    function getStoredAttribution() {
+      try {
+        const ls = localStorage.getItem(COOKIE_NAME);
+        if (ls) return JSON.parse(ls);
+      } catch (e) {}
+      const ck = getCookie(COOKIE_NAME);
+      if (ck) { try { return JSON.parse(ck); } catch (e) {} }
+      return null;
+    }
+
+    // ------------------------------------------------------------------
+    // Personalization
+    // ------------------------------------------------------------------
+    function personalize() {
+      const params = new URLSearchParams(window.location.search);
+      const attr = getStoredAttribution() || {};
+
+      // Bonus amount override
+      const bonusCode = params.get('bonus') || attr.bonus;
+      if (bonusCode) {
+        const amountMatch = bonusCode.match(/\d+/);
+        if (amountMatch) {
+          const amount = amountMatch[0];
+          document.getElementById('offerAmount').textContent = `$${amount}`;
+          document.getElementById('successOffer').textContent = `$${amount} Welcome Pack`;
+          const stickyLabel = document.getElementById('stickyCtaLabel');
+          if (stickyLabel) stickyLabel.textContent = `Register & claim my $${amount}`;
+        }
+      }
+
+      // Referrer code pre-fill (from ref, affiliate, or bonus code)
+      const referrerCode = params.get('ref') || params.get('affiliate') || attr.ref || attr.affiliate;
+      if (referrerCode) {
+        document.getElementById('referrerCodeField').value = referrerCode;
+      }
+
+      // Personalized greeting
+      const name = params.get('name') || attr.name;
+      if (name) {
+        document.getElementById('offerGreeting').classList.remove('hidden');
+        document.getElementById('greetingName').textContent = name;
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Tabs (email / phone)
+    // ------------------------------------------------------------------
+    function switchTab(mode) {
+      const emailTab = document.getElementById('tabEmail');
+      const phoneTab = document.getElementById('tabPhone');
+      const emailWrap = document.getElementById('emailFieldWrap');
+      const phoneWrap = document.getElementById('phoneFieldWrap');
+      if (mode === 'email') {
+        emailTab.className = 'tab-active py-2.5 rounded-lg text-sm transition';
+        phoneTab.className = 'tab-inactive py-2.5 rounded-lg text-sm transition';
+        emailWrap.style.display = 'flex';
+        phoneWrap.style.display = 'none';
+      } else {
+        emailTab.className = 'tab-inactive py-2.5 rounded-lg text-sm transition';
+        phoneTab.className = 'tab-active py-2.5 rounded-lg text-sm transition';
+        emailWrap.style.display = 'none';
+        phoneWrap.style.display = 'flex';
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Send verification code (fake)
+    // ------------------------------------------------------------------
+    function sendCode() {
+      const fake = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('verificationCode').value = fake;
+      console.log('[MOCK] Verification code sent:', fake);
+    }
+
+    // ------------------------------------------------------------------
+    // Password toggle
+    // ------------------------------------------------------------------
+    function togglePw(id, btn) {
+      const el = document.getElementById(id);
+      if (el.type === 'password') {
+        el.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        el.type = 'password';
+        btn.textContent = '👁';
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Cookie consent
+    // ------------------------------------------------------------------
+    function showCookieBannerIfNeeded() {
+      const c = getCookie(CONSENT_COOKIE);
+      if (!c) document.getElementById('cookieBanner').style.display = 'block';
+    }
+    function dismissCookies(choice) {
+      setCookie(CONSENT_COOKIE, choice, 365);
+      document.getElementById('cookieBanner').style.display = 'none';
+      refreshDebug();
+    }
+
+    // ------------------------------------------------------------------
+    // Signup submit
+    // ------------------------------------------------------------------
+    async function submitSignup(e) {
+      e.preventDefault();
+      const form = e.target;
+      const attr = getStoredAttribution() || {};
+      const isEmailMode = document.getElementById('emailFieldWrap').style.display !== 'none';
+
+      const payload = {
+        username: form.username.value,
+        contact: isEmailMode ? { type: 'email', value: form.email.value } : { type: 'phone', value: form.phone.value },
+        verificationCode: form.verificationCode.value,
+        referrerCode: form.referrerCode.value || null,
+        attribution: attr,
+        client_timestamp: new Date().toISOString(),
+      };
+
+      console.log('[MOCK] Signup payload that would POST to /api/auth/register:', payload);
+      const postbackPayload = {
+        event: 'signup',
+        click_id: attr.click_id,
+        campaign: attr.utm_campaign,
+        source: attr.utm_source,
+        medium: attr.utm_medium,
+        referrer_code: payload.referrerCode,
+        occurred_at: new Date().toISOString(),
+      };
+      console.log('[MOCK] Postback that would fire to marketing tool:', postbackPayload);
+
+      saveSignupToLocal(payload);
+      const webhookResult = await sendToWebhook(payload);
+
+      // Show success card, hide form
+      document.getElementById('registerCard').style.display = 'none';
+      document.getElementById('successCard').style.display = 'block';
+      const displayPayload = { ...payload };
+      if (webhookResult) displayPayload._webhookResult = webhookResult;
+      document.getElementById('signupPayload').textContent = JSON.stringify(displayPayload, null, 2);
+      refreshDebug();
+    }
+
+    function resetForm() {
+      document.getElementById('successCard').style.display = 'none';
+      document.getElementById('registerCard').style.display = 'block';
+      document.getElementById('signupForm').reset();
+      personalize(); // re-fill referrer code from URL
+    }
+
+    // ------------------------------------------------------------------
+    // localStorage signup capture
+    // ------------------------------------------------------------------
+    const SIGNUPS_KEY = 'mg_signups';
+    const MAX_STORED_SIGNUPS = 20;
+    function saveSignupToLocal(payload) {
+      try {
+        const existing = getStoredSignups();
+        const record = {
+          username: payload.username,
+          contact: payload.contact,
+          referrerCode: payload.referrerCode,
+          attribution: payload.attribution,
+          created_at: payload.client_timestamp,
+        };
+        existing.unshift(record);
+        localStorage.setItem(SIGNUPS_KEY, JSON.stringify(existing.slice(0, MAX_STORED_SIGNUPS)));
+      } catch (e) {}
+    }
+    function getStoredSignups() {
+      try { const r = localStorage.getItem(SIGNUPS_KEY); return r ? JSON.parse(r) : []; }
+      catch (e) { return []; }
+    }
+    function clearSignups() {
+      if (!confirm('Clear all captured signups?')) return;
+      localStorage.removeItem(SIGNUPS_KEY);
+      refreshDebug();
+    }
+
+    // ------------------------------------------------------------------
+    // Webhook.site POST
+    // ------------------------------------------------------------------
+    const WEBHOOK_URL_KEY = 'mg_webhook_url';
+    const LAST_WEBHOOK_KEY = 'mg_last_webhook_result';
+    function getWebhookUrl() {
+      try { return localStorage.getItem(WEBHOOK_URL_KEY) || ''; } catch (e) { return ''; }
+    }
+    function saveWebhookUrl() {
+      const input = document.getElementById('webhookUrlInput');
+      const url = (input.value || '').trim();
+      if (url && !/^https?:\/\//i.test(url)) { alert('Webhook URL must start with http:// or https://'); return; }
+      try { if (url) localStorage.setItem(WEBHOOK_URL_KEY, url); else localStorage.removeItem(WEBHOOK_URL_KEY); alert(url ? 'Webhook URL saved.' : 'Cleared.'); } catch (e) {}
+      refreshDebug();
+    }
+    async function sendToWebhook(payload) {
+      const url = getWebhookUrl();
+      if (!url) { console.log('[MOCK] No webhook URL — skipping POST.'); return null; }
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const result = { url, status: res.status, ok: res.ok, fired_at: new Date().toISOString() };
+        localStorage.setItem(LAST_WEBHOOK_KEY, JSON.stringify(result));
+        return result;
+      } catch (err) {
+        const result = { url, error: String(err), fired_at: new Date().toISOString() };
+        localStorage.setItem(LAST_WEBHOOK_KEY, JSON.stringify(result));
+        return result;
+      }
+    }
+    function getLastWebhookResult() {
+      try { const r = localStorage.getItem(LAST_WEBHOOK_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+    }
+
+    // ------------------------------------------------------------------
+    // Debug panel
+    // ------------------------------------------------------------------
+    function toggleDebug() {
+      const p = document.getElementById('debugPanel');
+      p.style.display = p.style.display === 'none' ? 'block' : 'none';
+      if (p.style.display === 'block') refreshDebug();
+    }
+    function refreshDebug() {
+      const params = new URLSearchParams(window.location.search);
+      const urlParams = {};
+      for (const [k, v] of params.entries()) urlParams[k] = v;
+      document.getElementById('debugParams').textContent = Object.keys(urlParams).length ? JSON.stringify(urlParams, null, 2) : '(none — try ?utm_source=sms&...)';
+      document.getElementById('debugStored').textContent = JSON.stringify(getStoredAttribution(), null, 2) || '(nothing stored yet)';
+      document.getElementById('debugConsent').textContent = getCookie(CONSENT_COOKIE) || '(not decided)';
+
+      const signups = getStoredSignups();
+      document.getElementById('debugSignupCount').textContent = String(signups.length);
+      document.getElementById('debugSignups').textContent = signups.length ? JSON.stringify(signups, null, 2) : '(none yet)';
+
+      const savedUrl = getWebhookUrl();
+      const input = document.getElementById('webhookUrlInput');
+      if (input && !input.value) input.value = savedUrl;
+
+      const last = getLastWebhookResult();
+      document.getElementById('debugLastWebhook').textContent = last ? JSON.stringify(last, null, 2) : '(no signups posted yet)';
+    }
+
+    // ------------------------------------------------------------------
+    // Sticky mobile CTA — show only when register form is scrolled out of view
+    // ------------------------------------------------------------------
+    function scrollToRegister() {
+      const card = document.getElementById('registerCard');
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Focus first empty field
+      setTimeout(() => {
+        const first = card.querySelector('input:not([type="hidden"])');
+        if (first) first.focus({ preventScroll: true });
+      }, 500);
+    }
+
+    function updateStickyCta() {
+      const sticky = document.getElementById('stickyCta');
+      const card = document.getElementById('registerCard');
+      const successCard = document.getElementById('successCard');
+      if (!sticky || !card) return;
+      // Hide on desktop (CSS also enforces via media query)
+      if (window.innerWidth >= 1024) { sticky.style.display = 'none'; return; }
+      // Hide if success card is showing (form submitted)
+      if (successCard && successCard.style.display === 'block') { sticky.style.display = 'none'; return; }
+      // Hide if the register card is at least partially visible
+      const rect = card.getBoundingClientRect();
+      const inView = rect.top < window.innerHeight - 100 && rect.bottom > 100;
+      sticky.style.display = inView ? 'none' : 'flex';
+    }
+
+    // ------------------------------------------------------------------
+    // Init
+    // ------------------------------------------------------------------
+    captureAttribution();
+    personalize();
+    showCookieBannerIfNeeded();
+    const _hyd = document.getElementById('webhookUrlInput');
+    if (_hyd) _hyd.value = getWebhookUrl();
+    updateStickyCta();
+    window.addEventListener('scroll', updateStickyCta, { passive: true });
+    window.addEventListener('resize', updateStickyCta);
+  </script>
+</body>
+</html>

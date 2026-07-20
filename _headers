@@ -1,0 +1,17 @@
+# Cloudflare Pages headers config
+# https://developers.cloudflare.com/pages/configuration/headers/
+
+# All pages — security + caching baseline
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(self)
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# Serve the LP with a short cache so campaign copy updates propagate fast
+/
+  Cache-Control: public, max-age=300, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=300, must-revalidate
