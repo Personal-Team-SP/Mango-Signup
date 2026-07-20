@@ -80,6 +80,18 @@
 
     .mono { font-family: 'Consolas', 'Monaco', monospace; letter-spacing: 0.08em; }
 
+    /* Hero art: the container takes the image's own aspect ratio so the whole
+       picture shows — no crop, no letterbox. Two ratios because the mobile and
+       desktop crops differ (1222x981 and 1222x1287).
+       UPDATE THESE if the hero images are replaced. */
+    .hero-art { aspect-ratio: 1222 / 981; }
+    @media (min-width: 768px) {
+      .hero-art { aspect-ratio: 1222 / 1287; }
+    }
+    /* contain as a safety net: if a swapped-in image doesn't match the ratio
+       above it letterboxes onto the gradient rather than cropping. */
+    .hero-art img { object-fit: contain; }
+
     /* ---- Game tiles ----
        PLACEHOLDER ART: these are CSS gradients standing in for real game
        thumbnails. Drop images into assets/games/ and swap the <div> for an
@@ -166,7 +178,9 @@
 
     /* Landscape phones (short viewport) — don't let the hero art eat the fold. */
     @media (max-height: 500px) and (max-width: 900px) {
-      .hero-art { min-height: 160px !important; }
+      /* Drop the ratio here and cap the height — object-fit: contain keeps the
+         whole image visible, just smaller, instead of filling the viewport. */
+      .hero-art { aspect-ratio: auto !important; min-height: 160px !important; max-height: 220px; }
       .hero-grid { grid-template-columns: 1.1fr 1fr !important; }
       .hero-grid .hero-copy { order: 1 !important; }
       .hero-grid .hero-art  { order: 2 !important; }
@@ -261,8 +275,7 @@
         </div>
 
         <!-- Hero art -->
-        <div class="hero-art relative rounded-2xl overflow-hidden hero-art-bg order-1 lg:order-2"
-             style="min-height: clamp(180px, 30vh, 420px);">
+        <div class="hero-art relative rounded-2xl overflow-hidden hero-art-bg order-1 lg:order-2">
           <picture>
             <source media="(min-width: 768px)" srcset="assets/hero-zeus.png">
             <img src="assets/hero-zeus-mobile.png"
