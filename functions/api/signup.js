@@ -52,7 +52,10 @@ export async function onRequestPost({ request, env }) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        // The CRM's expected auth header is unconfirmed; send both common
+        // conventions. Collapse to whichever one works once verified.
         'Authorization': `Bearer ${env.CRM_API_KEY}`,
+        'X-API-Key': env.CRM_API_KEY,
       },
       body: JSON.stringify(row),
     });
@@ -67,8 +70,16 @@ export async function onRequestPost({ request, env }) {
     // Pages function logs without leaking detail to the page.
     const detail = await res.text().catch(() => '');
     console.log('signup: CRM rejected row', res.status, detail.slice(0, 500));
+    // TEMPORARY: echo the CRM's own status and message back to the browser so
+    // integration failures are diagnosable from DevTools. Remove once the
+    // signup flow is confirmed working — it exposes CRM internals to the page.
     return json(
-      { ok: false, error: 'Signup service rejected the request.', crmStatus: res.status },
+      {
+        ok: false,
+        error: 'Signup service rejected the request.',
+        crmStatus: res.status,
+        crmBody: detail.slice(0, 500),
+      },
       502
     );
   }
